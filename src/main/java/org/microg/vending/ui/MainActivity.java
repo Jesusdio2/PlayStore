@@ -1,39 +1,69 @@
-/*
- * SPDX-FileCopyrightText: 2023 microG Project Team
- * SPDX-License-Identifier: Apache-2.0
- */
+package org.microg.vending.ui
 
-package org.microg.vending.ui;
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.navigation.compose.*
 
-import android.app.Activity;
-import android.content.Intent;
-import android.os.Bundle;
-import android.util.Log;
-import android.widget.Toast;
-import com.android.vending.R;
-
-public class MainActivity extends Activity {
-    private static final String TAG = "MainActivity";
-    private static final String GMS_PACKAGE_NAME = "com.google.android.gms";
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        try {
-            Intent intent = new Intent(Intent.ACTION_MAIN);
-            intent.setPackage(GMS_PACKAGE_NAME);
-            try {
-                startActivity(intent);
-            } catch (Exception e) {
-                Log.w(TAG, "MAIN activity is not DEFAULT. Trying to resolve instead.");
-                intent.setClassName(GMS_PACKAGE_NAME, getPackageManager().resolveActivity(intent, 0).activityInfo.name);
-                startActivity(intent);
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            FakeStoreTheme {
+                FakeStoreApp()
             }
-            Toast.makeText(this, R.string.toast_installed, Toast.LENGTH_LONG).show();
-        } catch (Exception e) {
-            Log.w(TAG, "Failed launching microG Settings", e);
-            Toast.makeText(this, R.string.toast_not_installed, Toast.LENGTH_LONG).show();
         }
-        finish();
     }
+}
+
+@Composable
+fun FakeStoreApp() {
+    val navController = rememberNavController()
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                NavigationBarItem(
+                    selected = navController.currentDestination?.route == "apps",
+                    onClick = { navController.navigate("apps") },
+                    label = { Text("Apps") },
+                    icon = { Icon(Icons.Default.Home, contentDescription = null) }
+                )
+                NavigationBarItem(
+                    selected = navController.currentDestination?.route == "games",
+                    onClick = { navController.navigate("games") },
+                    label = { Text("Games") },
+                    icon = { Icon(Icons.Default.SportsEsports, contentDescription = null) }
+                )
+                NavigationBarItem(
+                    selected = navController.currentDestination?.route == "updates",
+                    onClick = { navController.navigate("updates") },
+                    label = { Text("Updates") },
+                    icon = { Icon(Icons.Default.Update, contentDescription = null) }
+                )
+            }
+        }
+    ) { padding ->
+        NavHost(navController, startDestination = "apps", Modifier.padding(padding)) {
+            composable("apps") { AppsScreen() }
+            composable("games") { GamesScreen() }
+            composable("updates") { UpdatesScreen() }
+        }
+    }
+}
+
+@Composable
+fun AppsScreen() {
+    Text("Apps Section", style = MaterialTheme.typography.headlineMedium)
+}
+
+@Composable
+fun GamesScreen() {
+    Text("Games Section", style = MaterialTheme.typography.headlineMedium)
+}
+
+@Composable
+fun UpdatesScreen() {
+    Text("Updates Section", style = MaterialTheme.typography.headlineMedium)
 }
